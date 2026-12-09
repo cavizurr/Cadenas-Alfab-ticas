@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- CONFIGURACIÓN DE PANTALLA PARA APP MÓVIL -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+
+<title>Cadenas Alfabéticas</title>
+<style>
+• { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: 'Segoe UI', system-ui, sans-serif;
+background: #1a1a2e; color: #eaeaea; min-height: 100vh;
+display: flex; justify-content: center; padding: 16px;
+
+/* PROTECCIÓN CONTRA SELECCIÓN DE TEXTO Y TOQUES FANTASMA EN APP */
+-webkit-touch-callout: none;
+-webkit-user-select: none;
+user-select: none;
+-webkit-tap-highlight-color: transparent;
+}
+
+.start-screen {
+display: flex; flex-direction: column; align-items: center;
+justify-content: center; min-height: 100vh; width: 100%;
+max-width: 700px; gap: 20px; text-align: center;
+position: relative;
+padding: 20px 0;
+}
+.start-title {
+font-size: 2.6rem; font-weight: 800; letter-spacing: 3px;
+color: #9f7aea; text-shadow: 0 0 20px rgba(159,122,234,0.5);
+line-height: 1.1;
+}
+
+.sliders-panel {
+background: #16213e; border: 2px solid #2d3748; border-radius: 16px;
+padding: 16px 24px; width: 100%; max-width: 500px;
+display: flex; flex-direction: column; gap: 16px;
+box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+margin-top: 8px;
+}
+.slider-group {
+display: flex; flex-direction: column; gap: 6px; text-align: left;
+}
+.slider-header {
+display: flex; justify-content: space-between; align-items: center;
+font-size: 0.85rem; font-weight: 700; color: #e2e8f0;
+}
+.slider-header .value-badge {
+background: #0f3460; color: #38bdf8; padding: 4px 10px;
+border-radius: 6px; font-size: 0.8rem; border: 1px solid #1f4068;
+min-width: 60px; text-align: center;
+}
+.slider-input {
+-webkit-appearance: none; width: 100%; height: 6px;
+background: #2d3748; border-radius: 5px; outline: none;
+cursor: pointer;
+}
+.slider-input::-webkit-slider-thumb {
+-webkit-appearance: none; appearance: none;
+width: 18px; height: 18px; border-radius: 50%;
+background: #9f7aea; cursor: pointer;
+box-shadow: 0 0 10px rgba(159,122,234,0.5);
+transition: transform 0.1s;
+}
+.slider-input::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-input::-moz-range-thumb {
+width: 18px; height: 18px; border-radius: 50%;
+background: #9f7aea; cursor: pointer; border: none;
+box-shadow: 0 0 10px rgba(159,122,234,0.5);
+}
+
+.mode-grid {
+display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+width: 100%; max-width: 600px; margin-top: 10px;
+}
+.mode-btn {
+background: #16213e; border: 2px solid #2d3748; border-radius: 14px;
+padding: 16px 12px; cursor: pointer; transition: all 0.2s ease;
+text-align: left; font-family: inherit; color: #eaeaea;
+display: flex; flex-direction: column; gap: 4px;
+min-height: 110px; justify-content: center;
+}
+.mode-btn:hover {
+border-color: #9f7aea; transform: translateY(-3px);
+box-shadow: 0 6px 20px rgba(159,122,234,0.25);
+}
+.mode-btn .mode-name {
+font-size: 0.95rem; font-weight: 700; color: #e2e8f0;
+}
+.mode-btn .mode-desc {
+font-size: 0.7rem; color: #8b9dc3; line-height: 1.3;
+}
+.mode-btn.easy { border-left: 4px solid #4ade80; grid-column: span 2; }
+.mode-btn.normal { border-left: 4px solid #fbbf24; grid-column: span 2; }
+.mode-btn.hard { border-left: 4px solid #a78bfa; grid-column: span 2; }
+.mode-btn.extreme { border-left: 4px solid #f87171; grid-column: 2 / span 2; }
+.mode-btn.pvp { border-left: 4px solid #38bdf8; grid-column: 4 / span 2; }
+
+.encyclopedia-btn {
+background: transparent; border: 2px solid #4a5568; color: #a0aec0;
+padding: 10px 24px; border-radius: 20px; font-size: 0.85rem;
+font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 5px;
+font-family: inherit;
+}
+.encyclopedia-btn:hover {
+background: #2d3748; color: #e2e8f0; border-color: #9f7aea;
+}
+
+.hidden-btn-right, .hidden-btn-left {
+position: absolute; top: 8px;
+width: 28px; height: 28px;
+background: transparent; border: none;
+cursor: pointer; opacity: 0;
+transition: opacity 0.2s ease;
+}
+.hidden-btn-right { right: 8px; }
+.hidden-btn-left { left: 8px; }
+.hidden-btn-right:hover, .hidden-btn-left:hover { opacity: 0.25; }
+
+.modal-overlay {
+position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+display: none; align-items: center; justify-content: center;
+z-index: 300; padding: 20px; backdrop-filter: blur(4px);
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+background: #16213e; border: 2px solid #4a5568; border-radius: 16px;
+width: 100%; max-width: 700px; max-height: 85vh;
+display: flex; flex-direction: column; overflow: hidden;
+box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.modal-header {
+padding: 16px 20px; background: #0f3460; display: flex;
+justify-content: space-between; align-items: center;
+border-bottom: 1px solid #1f4068;
+}
+.modal-header h2 { font-size: 1.2rem; color: #e2e8f0; margin: 0; }
+.close-btn {
+background: none; border: none; color: #a0aec0; font-size: 1.5rem;
+cursor: pointer; transition: color 0.2s; line-height: 1;
+}
+.close-btn:hover { color: #f87171; }
+.modal-body {
+padding: 20px; overflow-y: auto; display: flex;
+flex-direction: column; gap: 16px;
+}
+
+.rules-summary {
+background: #1a202c; border: 2px solid #9f7aea; border-radius: 10px;
+padding: 16px; margin-bottom: 10px;
+}
+.rules-summary h3 { color: #fbbf24; font-size: 1.1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.rules-summary p { font-size: 0.85rem; line-height: 1.5; color: #cbd5e0; margin-bottom: 8px; }
+.rules-summary b { color: #e2e8f0; }
+.rules-summary ul { padding-left: 20px; font-size: 0.85rem; color: #cbd5e0; line-height: 1.6; margin-bottom: 8px; }
+
+.dict-entry {
+background: #1a202c; border-radius: 10px; padding: 16px;
+display: flex; gap: 16px; align-items: flex-start;
+border-left: 4px solid #4a5568;
+}
+.dict-letter {
+width: 50px; height: 50px; background: #2d3748; border-radius: 8px;
+display: flex; align-items: center; justify-content: center;
+font-size: 1.8rem; font-weight: 800; color: #fff; flex-shrink: 0;
+}
+.dict-info { flex: 1; }
+.dict-info h3 { font-size: 1rem; color: #e2e8f0; margin-bottom: 4px; }
+.dict-info p { font-size: 0.85rem; color: #a0aec0; line-height: 1.5; margin-bottom: 6px; }
+.dict-stats {
+display: flex; gap: 10px; font-size: 0.75rem; font-weight: 600;
+}
+.dict-stats span { background: #0f3460; padding: 2px 8px; border-radius: 4px; color: #8b9dc3; }
+
+.dict-entry.basic { border-left-color: #4ade80; }
+.dict-entry.basic .dict-letter { color: #4ade80; }
+.dict-entry.evolve { border-left-color: #9f7aea; }
+.dict-entry.evolve .dict-letter { color: #9f7aea; }
+.dict-entry.destroy { border-left-color: #f87171; }
+.dict-entry.destroy .dict-letter { color: #f87171; }
+.dict-entry.terminal { border-left-color: #38bdf8; }
+.dict-entry.terminal .dict-letter { color: #38bdf8; }
+.dict-entry.stack { border-left-color: #fbbf24; }
+.dict-entry.stack .dict-letter { color: #fbbf24; }
+
+.app {
+display: none; grid-template-columns: auto 340px; gap: 20px;
+max-width: 1120px; width: 100%;
+align-items: start;
+}
+.app.active { display: grid; }
+h1 {
+grid-column: 1 / -1; text-align: center; font-size: 1.35rem;
+letter-spacing: 1px; color: #9f7aea; margin-bottom: 4px;
+}
+.top-bar {
+grid-column: 1 / -1; display: flex; justify-content: space-between;
+align-items: center; gap: 10px; margin-bottom: 4px;
+}
+.mode-label {
+font-size: 0.7rem; color: #8b9dc3; letter-spacing: 1.5px;
+text-transform: uppercase;
+}
+.back-btn {
+padding: 6px 14px; border-radius: 8px; border: none;
+background: #2d3748; color: #cbd5e0; font-weight: 600;
+font-size: 0.72rem; cursor: pointer; font-family: inherit;
+transition: all 0.15s ease;
+}
+.back-btn:hover { background: #4a5568; }
+
+.board-wrap { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 650px; margin: 0 auto; }
+.board-container {
+position: relative; width: 100%;
+display: flex; justify-content: center;
+}
+
+.board {
+display: grid;
+grid-template-columns: repeat(var(--cols, 6), 1fr);
+gap: 4px; background: #16213e; padding: 8px;
+border-radius: 12px; width: 100%; aspect-ratio: 1;
+}
+
+.cell {
+background: #0f3460; border: 2px solid #1f4068;
+display: flex; align-items: center; justify-content: center;
+font-weight: 700; cursor: pointer; aspect-ratio: 1;
+transition: all 0.15s ease; user-select: none; position: relative;
+border-radius: 6px;
+font-size: calc(2.5rem - (var(--cols, 6) * 0.15rem));
+}
+
+@media (max-width: 900px) {
+.board { gap: 2px; padding: 4px; }
+.board .cell { border-width: 1px; font-size: calc(1.5rem - (var(--cols, 6) * 0.08rem)); }
+}
+
+.float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+
+.cell:hover { border-color: #9f7aea; }
+.cell.occupied { cursor: pointer; }
+.cell.p1 { color: #4ade80; }
+.cell.p2 { color: #f87171; }
+.cell.selected { border-color: #fbbf24; box-shadow: 0 0 10px #fbbf24; z-index: 10; }
+.cell.legal { border-color: #38bdf8; }
+.board.locked .cell { pointer-events: none; }
+.board.locked { opacity: 0.85; }
+
+.float-points {
+position: absolute; pointer-events: none; font-weight: 800;
+font-size: 2.2rem; color: #fbbf24;
+text-shadow: 0 0 12px rgba(251,191,36,0.9), 0 2px 4px #000;
+animation: floatUp 1.1s ease-out forwards;
+transform: translate(-50%, -50%);
+}
+.float-points.zero { color: #6b7280; text-shadow: 0 0 6px rgba(0,0,0,0.6); font-size: 1.5rem; }
+.float-points.enemy { color: #f87171; text-shadow: 0 0 12px rgba(248,113,113,0.9), 0 2px 4px #000; }
+@keyframes floatUp {
+0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+20% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+50% { transform: translate(-50%, -90%) scale(1); }
+100% { opacity: 0; transform: translate(-50%, -160%) scale(0.9); }
+}
+
+.status {
+background: #16213e; padding: 10px 14px; border-radius: 10px;
+font-size: 0.9rem; min-height: 44px; display: flex;
+align-items: center; gap: 8px; border-left: 4px solid #9f7aea;
+}
+.status.thinking { border-left-color: #fbbf24; }
+.dots span {
+display: inline-block; animation: blink 1.4s infinite both;
+font-weight: 700; color: #fbbf24;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.15; } 40% { opacity: 1; } }
+
+.side { display: flex; flex-direction: column; gap: 14px; }
+.panel { background: #16213e; border-radius: 10px; padding: 12px 14px; }
+.panel h2 {
+font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px;
+color: #8b9dc3; margin-bottom: 8px;
+}
+.scores { display: flex; gap: 10px; }
+.score-box {
+flex: 1; background: #0f3460; border-radius: 8px; padding: 8px;
+text-align: center;
+}
+.score-box .label {
+font-size: 0.68rem; color: #8b9dc3; text-transform: uppercase;
+letter-spacing: 1px;
+}
+.score-box .value { font-size: 1.5rem; font-weight: 700; }
+.score-box.p1 .value { color: #4ade80; }
+.score-box.p2 .value { color: #f87171; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem; }
+.stat {
+background: #0f3460; border-radius: 6px; padding: 6px 8px;
+display: flex; justify-content: space-between; align-items: center;
+}
+.stat .k { color: #8b9dc3; }
+.stat .v { font-weight: 700; color: #eaeaea; }
+
+.hand { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.card {
+width: 62px; height: 84px;
+background: linear-gradient(160deg, #2d3748, #1a202c);
+border: 2px solid #4a5568; border-radius: 10px;
+display: flex; flex-direction: column; align-items: center;
+justify-content: center; cursor: pointer;
+transition: all 0.15s ease; user-select: none;
+}
+.card .letter { font-size: 1.6rem; font-weight: 700; color: #e2e8f0; }
+.card .pts { font-size: 0.62rem; color: #a0aec0; margin-top: 2px; }
+.card:hover { border-color: #9f7aea; transform: translateY(-2px); }
+.card.selected {
+border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.5);
+transform: translateY(-3px);
+}
+.card.disabled { opacity: 0.35; cursor: not-allowed; }
+.card.disabled:hover { transform: none; border-color: #4a5568; }
+
+.log {
+max-height: 120px; overflow-y: auto; font-size: 0.74rem;
+line-height: 1.5; color: #a0aec0;
+display: flex; flex-direction: column-reverse;
+}
+.log div { padding: 2px 0; border-bottom: 1px solid #0f3460; }
+.log div:last-child { border-bottom: none; }
+
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+flex: 1; padding: 9px; border-radius: 8px; border: none;
+font-weight: 600; font-size: 0.8rem; cursor: pointer;
+transition: all 0.15s ease; font-family: inherit;
+}
+.btn-primary { background: #6b46c1; color: #fff; }
+.btn-primary:hover { background: #805ad5; }
+.btn-secondary { background: #2d3748; color: #cbd5e0; }
+.btn-secondary:hover { background: #4a5568; }
+.btn-danger { background: #9b2c2c; color: #fff; }
+.btn-danger:hover { background: #c53030; }
+
+.urgent-overlay {
+position: fixed; inset: 0; z-index: 200;
+display: flex; align-items: center; justify-content: center;
+background: #1a1a2e; animation: urgentIn 0.3s ease-out;
+}
+@keyframes urgentIn {
+0% { opacity: 0; transform: scale(1.05); }
+100% { opacity: 1; transform: scale(1); }
+}
+.urgent-card {
+text-align: center; padding: 40px 60px;
+border-radius: 20px; border: 3px solid #38bdf8;
+background: #16213e; box-shadow: 0 0 60px rgba(56,189,248,0.4);
+}
+.urgent-title {
+font-size: 2.4rem; font-weight: 900; letter-spacing: 2px;
+color: #38bdf8; text-shadow: 0 0 24px rgba(56,189,248,0.6);
+animation: urgentPulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes urgentPulse {
+0% { transform: scale(1); }
+100% { transform: scale(1.08); }
+}
+.urgent-subtitle {
+font-size: 0.9rem; color: #8b9dc3; margin-top: 10px;
+letter-spacing: 1.5px; text-transform: uppercase;
+}
+.urgent-next { font-size: 1.4rem; font-weight: 700; margin-top: 18px; }
+.urgent-next.p1 { color: #4ade80; }
+.urgent-next.p2 { color: #f87171; }
+.urgent-countdown {
+font-size: 3.2rem; font-weight: 900; color: #fbbf24;
+margin-top: 14px; text-shadow: 0 0 20px rgba(251,191,36,0.5);
+}
+.urgent-hint { font-size: 0.72rem; color: #6b7280; margin-top: 12px; letter-spacing: 1px; }
+
+.gameover {
+position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.gameover-card {
+background: #16213e; padding: 32px 40px; border-radius: 16px;
+text-align: center; border: 2px solid #6b46c1; max-width: 420px;
+}
+.gameover-card h2 { font-size: 1.6rem; margin-bottom: 12px; color: #fbbf24; }
+.gameover-card p { margin-bottom: 8px; color: #cbd5e0; }
+.gameover-card .go-buttons { display: flex; gap: 10px; margin-top: 16px; }
+.gameover-card button { padding: 10px 20px; font-size: 0.85rem; flex: 1; }
+
+@media (max-width: 900px) {
+.app { grid-template-columns: 1fr; }
+.mode-grid { grid-template-columns: 1fr 1fr; }
+.mode-btn.easy, .mode-btn.normal, .mode-btn.hard, .mode-btn.extreme, .mode-btn.pvp { grid-column: span 1; }
+.mode-btn.pvp { grid-column: span 2; }
+.start-title { font-size: 1.8rem; }
+.urgent-card { padding: 28px 24px; }
+.urgent-title { font-size: 1.6rem; }
+.board-wrap { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="start-screen" id="startScreen">
+<button class="hidden-btn-right" id="hiddenBtnRight" title=""></button>
+<button class="hidden-btn-left" id="hiddenBtnLeft" title=""></button>
+
+<div class="start-title">CADENAS<br>ALFABÉTICAS</div>
+
+<div class="mode-grid">
+<button class="mode-btn easy" data-mode="easy">
+<span class="mode-name">Fácil</span>
+<span class="mode-desc">Casual para aprender.</span>
+</button>
+<button class="mode-btn normal" data-mode="normal">
+<span class="mode-name">Normal</span>
+<span class="mode-desc">Un reto ligero.</span>
+</button>
+<button class="mode-btn hard" data-mode="hard">
+<span class="mode-name">Difícil</span>
+<span class="mode-desc">Compite de verdad.</span>
+</button>
+<button class="mode-btn extreme" data-mode="extreme">
+<span class="mode-name">Extremo</span>
+<span class="mode-desc">IA perfecta.</span>
+</button>
+<button class="mode-btn pvp" data-mode="pvp">
+<span class="mode-name">VS Player</span>
+<span class="mode-desc">Local (Pasa y juega).</span>
+</button>
+</div>
+
+<div class="sliders-panel">
+<div class="slider-group">
+<div class="slider-header">
+<span>Tamaño del Tablero</span>
+<span class="value-badge" id="sizeValue">6x6</span>
+</div>
+<input type="range" id="sizeSlider" class="slider-input" min="5" max="12" step="1" value="6">
+</div>
+
+<div class="slider-group">
+<div class="slider-header">
+<span>Meta de Puntos</span>
+<span class="value-badge" id="goalValue">500</span>
+</div>
+<input type="range" id="goalSlider" class="slider-input" min="100" max="10000" step="100" value="500">
+</div>
+</div>
+
+<button class="encyclopedia-btn" id="openEncyclopedia">📖 Enciclopedia de Letras</button>
+</div>
+
+<div class="modal-overlay" id="encyclopediaModal">
+<div class="modal-content">
+<div class="modal-header">
+<h2>Manual del Juego</h2>
+<button class="close-btn" id="closeEncyclopedia">×</button>
+</div>
+<div class="modal-body">
+<div class="rules-summary">
+<h3>🔗 El Corazón del Juego: Las Cadenas</h3>
+<p>Todo en este juego gira en torno a una regla de oro: <b>conectar letras</b>. Cuando colocas una letra junto a otra de tu mismo color (en cruz: arriba, abajo, izquierda o derecha), forman una <b>cadena</b>. Si la cadena tiene 2 o más letras, ¡sumas puntos! Cada letra de la cadena te da su valor en puntos.</p>
+</div>
+<div class="rules-summary">
+<h3>🏆 Reglas de la Partida</h3>
+<ul>
+<li><b>Meta:</b> El primero en llegar a la meta de puntos gana la partida.</li>
+<li><b>Límite:</b> Si el tablero se llena o se llega a 500 turnos, gana quien tenga más puntos.</li>
+<li><b>Turnos:</b> Tú y tu rival (o la PC) se alternan. Siempre tienes <b>3 cartas</b> en la mano.</li>
+</ul>
+</div>
+<div class="rules-summary">
+<h3>🧬 Los Caminos de Evolución</h3>
+<ul>
+<li><b>El Grupo (X→Y):</b> Junta 4 X para convertirlas en Y (valen 3).</li>
+<li><b>El Enlace (E→A):</b> Coloca una K para convertir E en A (valen 3).</li>
+<li><b>La Fusión (C→S→Z):</b> Apila C sobre C para hacer S (2), y C sobre S para hacer Z (6).</li>
+</ul>
+</div>
+<h3 style="color:#8b9dc3; font-size:1rem;">📖 Las Letras</h3>
+<div class="dict-entry basic"><div class="dict-letter">X</div><div class="dict-info"><h3>La Semilla (X)</h3><p>Base del primer camino. Si juntas <b>4 X conectadas</b> (en cruz), se transforman en Y.</p></div></div>
+<div class="dict-entry evolve"><div class="dict-letter">Y</div><div class="dict-info"><h3>La Evolución (Y)</h3><p>Valen 3 puntos. Cualquier X que se les pegue se convierte en Y.</p></div></div>
+<div class="dict-entry basic"><div class="dict-letter">E</div><div class="dict-info"><h3>El Enlace (E)</h3><p>Si colocas una K a su lado, mutará en A.</p></div></div>
+<div class="dict-entry evolve"><div class="dict-letter">K</div><div class="dict-info"><h3>El Catalizador (K)</h3><p>Convierte en A a todas las <b>E propias</b> en las 4 casillas ortogonales.</p></div></div>
+<div class="dict-entry terminal"><div class="dict-letter">A</div><div class="dict-info"><h3>La Armadura (A)</h3><p>Vale <b>3 puntos</b> y nunca regresa a E.</p></div></div>
+<div class="dict-entry stack"><div class="dict-letter">C</div><div class="dict-info"><h3>La Fusión (C)</h3><p>Se juega en vacío o sobre C/S. Evoluciona a S o Z.</p></div></div>
+<div class="dict-entry stack"><div class="dict-letter">S</div><div class="dict-info"><h3>El Paso Intermedio (S)</h3><p>Vale 2 puntos. Puede evolucionar a Z.</p></div></div>
+<div class="dict-entry stack"><div class="dict-letter">Z</div><div class="dict-info"><h3>El Titán (Z)</h3><p>Vale 6 puntos y ya no puede crecer más.</p></div></div>
+<div class="dict-entry destroy"><div class="dict-letter">R</div><div class="dict-info"><h3>La Bomba (R)</h3><p>Borra las <b>4 esquinas diagonales</b>.</p></div></div>
+<div class="dict-entry destroy"><div class="dict-letter">T</div><div class="dict-info"><h3>La Taladradora (T)</h3><p>Destruye las <b>2 casillas inferiores</b> enemigas.</p></div></div>
+</div>
+</div>
+</div>
+
+<div class="app" id="app">
+<div class="top-bar">
+<span class="mode-label" id="modeLabel"></span>
+<div style="display:flex; gap:8px;">
+<button class="back-btn" id="sandboxToggleBtn" style="display:none;">Cambiar a Rojo (Rival)</button>
+<button class="back-btn" id="backBtn">← Cambiar modo</button>
+</div>
+</div>
+<h1 id="gameTitle">CADENAS ALFABÉTICAS</h1>
+
+<div class="board-wrap">
+<div class="board-container">
+<div class="board" id="board"></div>
+<div class="float-layer" id="floatLayer"></div>
+</div>
+<div class="status" id="status">Selecciona una carta</div>
+</div>
+
+<div class="side">
+<div class="panel">
+<h2>Puntuación</h2>
+<div class="scores">
+<div class="score-box p1"><div class="label" id="labelP1">Tú</div><div class="value" id="scoreP1">0</div></div>
+<div class="score-box p2"><div class="label" id="labelP2">PC</div><div class="value" id="scoreP2">0</div></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Estadísticas</h2>
+<div class="stats">
+<div class="stat"><span class="k">Turnos</span><span class="v" id="turnCount">0</span></div>
+<div class="stat"><span class="k">Libres</span><span class="v" id="freeCount">36</span></div>
+<div class="stat"><span class="k">Meta</span><span class="v" id="goalVal">500</span></div>
+<div class="stat"><span class="k">Turno</span><span class="v" id="activeSide">Tú</span></div>
+</div>
+</div>
+
+<div class="panel">
+<h2 id="handTitle">Tu mano</h2>
+<div class="hand" id="hand"></div>
+</div>
+
+<div class="panel">
+<h2>Registro</h2>
+<div class="log" id="log"></div>
+</div>
+
+<div class="buttons">
+<button class="btn-secondary" id="deselectBtn">Deseleccionar</button>
+<button class="btn-primary" id="restartBtn">Reiniciar</button>
+<button class="btn-danger" id="clearBoardBtn" style="display:none; flex-basis:100%;">Vaciar Tablero y Puntos</button>
+</div>
+</div>
+</div>
+
+<div id="gameoverRoot"></div>
+<div id="urgentRoot"></div>
+
+<script>
+(() => {
+"use strict";
+
+let ROWS = 6, COLS = 6, SIZE = 36;
+let WIN_SCORE = 500;
+const MAX_TURNS = 500;
+const COMPUTER_DELAY = 1000;
+const URGENT_DELAY = 4000;
+
+const VALUES = { X: 1, E: 1, K: 1, R: 1, T: 1, C: 1, Y: 3, A: 3, S: 2, Z: 6 };
+const ALL_CARDS = ['X', 'E', 'K', 'C', 'R', 'T'];
+const SANDBOX_CARDS = ['X', 'E', 'K', 'C', 'R', 'T', 'A', 'S', 'Z'];
+const DIRS = [[-1,0],[1,0],[0,-1],[0,1]];
+const X_TO_Y_MIN = 4;
+
+const state = {
+mode: null,
+board: [],
+scores: { 1: 0, 2: 0 },
+turnCount: 0,
+turnOwner: 1,
+hands: { 1: [], 2: [] },
+selectedCard: null,
+selectedCell: null,
+thinking: false,
+gameOver: false,
+urgent: false,
+log: [],
+sandboxOwner: 1
+};
+
+const startScreen = document.getElementById('startScreen');
+const sizeSlider = document.getElementById('sizeSlider');
+const sizeValue = document.getElementById('sizeValue');
+const goalSlider = document.getElementById('goalSlider');
+const goalValue = document.getElementById('goalValue');
+const encyclopediaModal = document.getElementById('encyclopediaModal');
+const hiddenBtnRight = document.getElementById('hiddenBtnRight');
+const hiddenBtnLeft = document.getElementById('hiddenBtnLeft');
+const appEl = document.getElementById('app');
+const modeLabel = document.getElementById('modeLabel');
+const gameTitle = document.getElementById('gameTitle');
+const boardEl = document.getElementById('board');
+const floatLayer = document.getElementById('floatLayer');
+const statusEl = document.getElementById('status');
+const scoreP1El = document.getElementById('scoreP1');
+const scoreP2El = document.getElementById('scoreP2');
+const labelP1El = document.getElementById('labelP1');
+const labelP2El = document.getElementById('labelP2');
+const turnCountEl = document.getElementById('turnCount');
+const freeCountEl = document.getElementById('freeCount');
+const goalValEl = document.getElementById('goalVal');
+const activeSideEl = document.getElementById('activeSide');
+const handEl = document.getElementById('hand');
+const handTitleEl = document.getElementById('handTitle');
+const logEl = document.getElementById('log');
+const gameoverRoot = document.getElementById('gameoverRoot');
+const urgentRoot = document.getElementById('urgentRoot');
+const sandboxToggleBtn = document.getElementById('sandboxToggleBtn');
+const clearBoardBtn = document.getElementById('clearBoardBtn');
+
+const idx = (r, c) => r * COLS + c;
+const rc = i => [Math.floor(i / COLS), i % COLS];
+const inBounds = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
+
+const neighbors = i => {
+const [r, c] = rc(i);
+const out = [];
+for (const [dr, dc] of DIRS) {
+const nr = r + dr, nc = c + dc;
+if (inBounds(nr, nc)) out.push(idx(nr, nc));
+}
+return out;
+};
+
+const allNeighbors8 = i => {
+const [r, c] = rc(i);
+const out = [];
+for (let dr = -1; dr <= 1; dr++) {
+for (let dc = -1; dc <= 1; dc++) {
+if (dr === 0 && dc === 0) continue;
+const nr = r + dr, nc = c + dc;
+if (inBounds(nr, nc)) out.push(idx(nr, nc));
+}
+}
+return out;
+};
+
+const diagonalAll = i => {
+const [r, c] = rc(i);
+const out = [];
+if (inBounds(r - 1, c - 1)) out.push(idx(r - 1, c - 1));
+if (inBounds(r - 1, c + 1)) out.push(idx(r - 1, c + 1));
+if (inBounds(r + 1, c - 1)) out.push(idx(r + 1, c - 1));
+if (inBounds(r + 1, c + 1)) out.push(idx(r + 1, c + 1));
+return out;
+};
+
+const verticalDown2 = i => {
+const [r, c] = rc(i);
+const out = [];
+if (inBounds(r + 1, c)) out.push(idx(r + 1, c));
+if (inBounds(r + 2, c)) out.push(idx(r + 2, c));
+return out;
+};
+
+const cloneBoard = b => b.map(x => x ? { ...x } : null);
+
+function randomCard() { return ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)]; }
+function newHand() { return [randomCard(), randomCard(), randomCard()]; }
+function newSandboxHand() { return ['X', 'E', 'K', 'C', 'R', 'T', 'A', 'S', 'Z']; }
+
+function getComponent(board, startIdx) {
+const start = board[startIdx];
+if (!start) return [];
+const owner = start.owner;
+const visited = new Set();
+const stack = [startIdx];
+const comp = [];
+while (stack.length) {
+const i = stack.pop();
+if (visited.has(i)) continue;
+const cell = board[i];
+if (!cell || cell.owner !== owner) continue;
+visited.add(i);
+comp.push(i);
+for (const n of neighbors(i)) {
+if (!visited.has(n) && board[n] && board[n].owner === owner) stack.push(n);
+}
+}
+return comp;
+}
+
+function getTypeComponent(board, startIdx, type) {
+const start = board[startIdx];
+if (!start || start.type !== type) return [];
+const owner = start.owner;
+const visited = new Set();
+const stack = [startIdx];
+const comp = [];
+while (stack.length) {
+const i = stack.pop();
+if (visited.has(i)) continue;
+const cell = board[i];
+if (!cell || cell.owner !== owner || cell.type !== type) continue;
+visited.add(i);
+comp.push(i);
+for (const n of neighbors(i)) {
+if (!visited.has(n) && board[n] && board[n].owner === owner && board[n].type === type) stack.push(n);
+}
+}
+return comp;
+}
+
+function computeComponentScore(componentIndices, prevBoard, playedIdx, playedCardType, isFusion) {
+let sum = 0;
+if (isFusion) {
+const hasNeighbors = neighbors(playedIdx).some(n => prevBoard[n] !== null);
+if (!hasNeighbors) return 0;
+}
+for (const i of componentIndices) {
+if (i === playedIdx) {
+if (isFusion) continue;
+sum += VALUES[playedCardType] || 0;
+} else {
+const prev = prevBoard[i];
+if (prev) sum += VALUES[prev.type] || 0;
+}
+}
+return sum;
+}
+
+function applyXYTransformations(board) {
+let changed = true;
+let safety = 0;
+while (changed && safety < 100) {
+changed = false;
+safety++;
+const snapshot = board.map(x => x ? { ...x } : null);
+
+const toY = [];
+const visitedX = new Set();
+for (let i = 0; i < SIZE; i++) {
+const cell = snapshot[i];
+if (!cell || cell.type !== 'X' || visitedX.has(i)) continue;
+const comp = getTypeComponent(snapshot, i, 'X');
+comp.forEach(x => visitedX.add(x));
+if (comp.length >= X_TO_Y_MIN) {
+for (const x of comp) toY.push(x);
+}
+}
+
+const toYContagio = [];
+for (let i = 0; i < SIZE; i++) {
+const cell = snapshot[i];
+if (!cell || cell.type !== 'X') continue;
+let contagia = false;
+for (const n of neighbors(i)) {
+const nb = snapshot[n];
+if (nb && nb.type === 'Y' && nb.owner === cell.owner) {
+const compY = getTypeComponent(snapshot, n, 'Y');
+if (compY.length >= X_TO_Y_MIN) { contagia = true; break; }
+}
+}
+if (contagia) toYContagio.push(i);
+}
+
+const toX = [];
+const visitedY = new Set();
+for (let i = 0; i < SIZE; i++) {
+const cell = snapshot[i];
+if (!cell || cell.type !== 'Y' || visitedY.has(i)) continue;
+const comp = getTypeComponent(snapshot, i, 'Y');
+comp.forEach(y => visitedY.add(y));
+if (comp.length < X_TO_Y_MIN) {
+for (const y of comp) toX.push(y);
+}
+}
+
+for (const i of toY) board[i] = { ...board[i], type: 'Y' };
+for (const i of toYContagio) board[i] = { ...board[i], type: 'Y' };
+for (const i of toX) board[i] = { ...board[i], type: 'X' };
+
+if (toY.length > 0 || toYContagio.length > 0 || toX.length > 0) changed = true;
+}
+}
+
+function resolveMove(owner, cardType, targetIdx) {
+const board = state.board;
+let isFusion = false;
+
+if (cardType === 'C') {
+const target = board[targetIdx];
+if (target) {
+if (target.owner !== owner || (target.type !== 'C' && target.type !== 'S')) {
+return { ok: false, msg: 'La C solo puede jugarse en vacío o sobre una C/S propia.' };
+}
+isFusion = true;
+}
+} else {
+if (board[targetIdx]) return { ok: false, msg: 'Esa casilla está ocupada.' };
+}
+
+const prevBoard = cloneBoard(board);
+const workBoard = cloneBoard(board);
+
+if (!isFusion) {
+workBoard[targetIdx] = { type: cardType, owner };
+}
+
+const component = getComponent(workBoard, targetIdx);
+
+let points = 0;
+if (component.length >= 2) {
+points = computeComponentScore(component, prevBoard, targetIdx, cardType, isFusion);
+}
+state.scores[owner] += points;
+
+let removed = [];
+if (cardType === 'R') {
+for (const ni of diagonalAll(targetIdx)) {
+if (workBoard[ni]) { removed.push(ni); workBoard[ni] = null; }
+}
+}
+if (cardType === 'T') {
+for (const ni of verticalDown2(targetIdx)) {
+if (workBoard[ni] && workBoard[ni].owner !== owner) {
+removed.push(ni);
+workBoard[ni] = null;
+}
+}
+}
+
+let converted = [];
+if (cardType === 'K') {
+for (const n of neighbors(targetIdx)) {
+const cell = workBoard[n];
+if (cell && cell.type === 'E' && cell.owner === owner) {
+workBoard[n] = { ...cell, type: 'A' };
+converted.push(n);
+}
+}
+}
+
+if (isFusion) {
+const baseType = workBoard[targetIdx].type;
+if (baseType === 'C') workBoard[targetIdx] = { ...workBoard[targetIdx], type: 'S' };
+else if (baseType === 'S') workBoard[targetIdx] = { ...workBoard[targetIdx], type: 'Z' };
+}
+
+applyXYTransformations(workBoard);
+
+state.board = workBoard;
+
+if (state.mode !== 'sandbox') {
+state.turnCount++;
+addLog(buildLogMessage(owner, cardType, targetIdx, points, removed, converted, component.length, isFusion));
+const floatInfo = { targetIdx, points, owner };
+checkGameOver();
+if (!state.gameOver) {
+state.turnOwner = owner === 1 ? 2 : 1;
+state.hands[state.turnOwner] = newHand();
+state.selectedCard = null;
+state.selectedCell = null;
+handleNextTurn();
+}
+return { ok: true, points, removed, converted, floatInfo };
+} else {
+addLog(buildLogMessage(owner, cardType, targetIdx, points, removed, converted, component.length, isFusion));
+const floatInfo = { targetIdx, points, owner };
+state.selectedCard = null;
+state.selectedCell = null;
+return { ok: true, points, removed, converted, floatInfo };
+}
+}
+
+function handleNextTurn() {
+if (state.gameOver) return;
+if (state.mode === 'pvp') {
+showUrgentScreen();
+} else if (state.mode === 'botvbot') {
+scheduleComputerTurn();
+} else if (state.mode === 'sandbox') {
+// No turns
+} else {
+if (state.turnOwner === 2) scheduleComputerTurn();
+}
+}
+
+function buildLogMessage(owner, cardType, targetIdx, points, removed, converted, compSize, isFusion) {
+let who;
+if (state.mode === 'pvp') who = owner === 1 ? 'J1' : 'J2';
+else if (state.mode === 'botvbot') who = owner === 1 ? 'PC1' : 'PC2';
+else if (state.mode === 'sandbox') who = owner === 1 ? 'Tú' : 'Rival';
+else who = owner === 1 ? 'Tú' : 'PC';
+
+const [r, c] = rc(targetIdx);
+const coord = ${String.fromCharCode(65 + c)}${r + 1};
+
+let s = ${who}: ${cardType};
+if (isFusion) s += (Fusión) en ${coord}; else s += en ${coord};
+
+if (compSize >= 2) s += → +${points} pts; else s += (sin cadena)`;
+
+if (removed.length) s += ·${cardType} borra {converted.length}`;
+return s;
+}
+
+function addLog(msg) {
+state.log.push(msg);
+if (state.log.length > 60) state.log.shift();
+}
+
+function spawnFloatPoints(targetIdx, points, owner) {
+requestAnimationFrame(() => {
+const cellEl = boardEl.children[targetIdx];
+if (!cellEl) return;
+const el = document.createElement('div');
+el.className = 'float-points';
+if (points === 0) el.classList.add('zero');
+if (owner === 2 && state.mode !== 'pvp') el.classList.add('enemy');
+el.textContent = points > 0 ? +${points}` : '0';
+const boardRect = boardEl.getBoundingClientRect();
+const cellRect = cellEl.getBoundingClientRect();
+el.style.left = (cellRect.left - boardRect.left + cellRect.width / 2) + 'px';
+el.style.top = (cellRect.top - boardRect.top + cellRect.height / 2) + 'px';
+floatLayer.appendChild(el);
+setTimeout(() => el.remove(), 1150);
+});
+}
+
+function checkGameOver() {
+if (state.mode === 'sandbox') return;
+const free = state.board.filter(x => x === null).length;
+const s1 = state.scores[1], s2 = state.scores[2];
+let winner = null, reason = '';
+
+if (s1 >= WIN_SCORE || s2 >= WIN_SCORE) {
+winner = s1 === s2 ? null : (s1 > s2 ? 1 : 2);
+reason = Alcanzó${WIN_SCORE} puntos`;
+} else if (free === 0) {
+winner = s1 === s2 ? null : (s1 > s2 ? 1 : 2);
+reason = 'Tablero completo';
+} else if (state.turnCount >= MAX_TURNS) {
+winner = s1 === s2 ? null : (s1 > s2 ? 1 : 2);
+reason = 'Límite de 500 turnos';
+}
+
+if (reason) {
+state.gameOver = true;
+state.thinking = false;
+state.urgent = false;
+urgentRoot.innerHTML = '';
+showGameOver(winner, reason);
+}
+}
+
+function showGameOver(winner, reason) {
+let title, sub;
+const p1Name = state.mode === 'pvp' ? 'Jugador 1' : (state.mode === 'botvbot' ? 'PC1' : 'Tú');
+const p2Name = state.mode === 'pvp' ? 'Jugador 2' : (state.mode === 'botvbot' ? 'PC2' : 'Computadora');
+if (winner === 1) { title = ¡Ganó ${p1Name}! 🏆; sub = ''; } else if (winner === 2) { title =¡Ganó ${p2Name}! 💀; sub = ''; }
+else { title = 'Empate 🤝'; sub = 'Puntuaciones iguales.'; }
+gameoverRoot.innerHTML = &lt;div class="gameover"&gt; &lt;div class="gameover-card"&gt; &lt;h2&gt;${title}</h2>
+${sub ?<p>latex
+{sub}&lt;/p>` : ''} &lt;p&gt;&lt;strong&gt;
+
+{reason}</strong></p>
+<p>{state.scores[1]} · {state.scores[2]}</p>
+<p style="margin-top:8px;font-size:0.8rem;color:#8b9dc3;">Turnos jugados: ${state.turnCount}&lt;/p&gt; &lt;div class="go-buttons"&gt; &lt;button class="btn-secondary" id="goMenu"&gt;Menú&lt;/button&gt; &lt;button class="btn-primary" id="goRestart"&gt;Revancha&lt;/button&gt; &lt;/div&gt; &lt;/div&gt; &lt;/div>;
+document.getElementById('goMenu').addEventListener('click', () => {
+gameoverRoot.innerHTML = '';
+backToMenu();
+});
+document.getElementById('goRestart').addEventListener('click', () => {
+gameoverRoot.innerHTML = '';
+startGame(state.mode);
+});
+}
+
+let urgentTimer = null;
+function showUrgentScreen() {
+if (state.gameOver) return;
+state.urgent = true;
+state.selectedCard = null;
+state.selectedCell = null;
+render();
+
+const nextPlayer = state.turnOwner;
+const nextName = nextPlayer === 1 ? 'Jugador 1' : 'Jugador 2';
+const nextClass = nextPlayer === 1 ? 'p1' : 'p2';
+
+urgentRoot.innerHTML = &lt;div class="urgent-overlay"&gt; &lt;div class="urgent-card"&gt; &lt;div class="urgent-title"&gt;¡CAMBIO URGENTE!&lt;/div&gt; &lt;div class="urgent-subtitle"&gt;Pasa el dispositivo&lt;/div&gt; &lt;div class="urgent-next${nextClass}">Turno de ${nextName}&lt;/div&gt; &lt;div class="urgent-countdown" id="urgentCountdown"&gt;4&lt;/div&gt; &lt;div class="urgent-hint"&gt;El tablero se revelará al terminar&lt;/div&gt; &lt;/div&gt; &lt;/div>;
+
+let remaining = 4;
+const countdownEl = document.getElementById('urgentCountdown');
+const interval = setInterval(() => {
+remaining--;
+if (countdownEl) countdownEl.textContent = remaining;
+if (remaining <= 0) clearInterval(interval);
+}, 1000);
+
+urgentTimer = setTimeout(() => {
+urgentTimer = null;
+state.urgent = false;
+urgentRoot.innerHTML = '';
+render();
+}, URGENT_DELAY);
+}
+
+function easyChooseMove() {
+const hand = state.hands[2];
+if (!hand || hand.length === 0) return null;
+const emptyCells = [];
+for (let i = 0; i < SIZE; i++) {
+if (state.board[i] === null) emptyCells.push(i);
+}
+if (emptyCells.length === 0) return null;
+const h = Math.floor(Math.random() * hand.length);
+const cell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+return { cardIndex: h, targetIdx: cell, cardType: hand[h] };
+}
+
+function normalChooseMove() {
+const hand = state.hands[2];
+if (!hand || hand.length === 0) return null;
+
+const playerUnits = [];
+for (let i = 0; i < SIZE; i++) {
+if (state.board[i] && state.board[i].owner === 1) playerUnits.push(i);
+}
+if (playerUnits.length === 0) return easyChooseMove();
+
+const candidateCells = new Set();
+for (const pu of playerUnits) {
+for (const n of allNeighbors8(pu)) {
+if (state.board[n] === null) candidateCells.add(n);
+}
+}
+const candidates = Array.from(candidateCells);
+if (candidates.length === 0) return easyChooseMove();
+
+const scored = candidates.map(cellIdx => {
+let maxVal = 0;
+for (const n of allNeighbors8(cellIdx)) {
+const cell = state.board[n];
+if (cell && cell.owner === 1) maxVal = Math.max(maxVal, VALUES[cell.type] || 0);
+}
+return { cellIdx, maxVal };
+});
+
+const maxVal = Math.max(...scored.map(s => s.maxVal));
+const best = scored.filter(s => s.maxVal === maxVal);
+const chosenCell = best[Math.floor(Math.random() * best.length)].cellIdx;
+const h = Math.floor(Math.random() * hand.length);
+
+return { cardIndex: h, targetIdx: chosenCell, cardType: hand[h] };
+}
+
+function evaluateMove(board, owner, cardType, targetIdx) {
+const work = cloneBoard(board);
+let isFusion = false;
+
+if (cardType === 'C') {
+const target = work[targetIdx];
+if (target) {
+if (target.owner !== owner || (target.type !== 'C' && target.type !== 'S')) return -Infinity;
+isFusion = true;
+}
+} else {
+if (work[targetIdx]) return -Infinity;
+work[targetIdx] = { type: cardType, owner };
+}
+
+let comp = getComponent(work, targetIdx);
+let points = 0;
+
+if (isFusion) {
+const hasNeighbors = neighbors(targetIdx).some(n => board[n] !== null);
+if (hasNeighbors && comp.length >= 2) {
+for (const i of comp) {
+if (i === targetIdx) continue;
+const prev = board[i];
+if (prev) points += VALUES[prev.type] || 0;
+}
+}
+} else {
+if (comp.length >= 2) {
+for (const i of comp) {
+if (i === targetIdx) points += VALUES[cardType] || 0;
+else {
+const prev = board[i];
+if (prev) points += VALUES[prev.type] || 0;
+}
+}
+}
+}
+
+let rBonus = 0;
+if (cardType === 'R') {
+for (const ni of diagonalAll(targetIdx)) {
+if (work[ni]) {
+if (work[ni].owner !== owner) rBonus += VALUES[work[ni].type] * 1.8;
+else rBonus -= VALUES[work[ni].type] * 1.2;
+work[ni] = null;
+}
+}
+}
+
+let tBonus = 0;
+if (cardType === 'T') {
+for (const ni of verticalDown2(targetIdx)) {
+if (work[ni] && work[ni].owner !== owner) {
+tBonus += VALUES[work[ni].type] * 2.2;
+work[ni] = null;
+}
+}
+}
+
+let kBonus = 0;
+if (cardType === 'K') {
+for (const n of neighbors(targetIdx)) {
+const cell = work[n];
+if (cell && cell.type === 'E' && cell.owner === owner) {
+work[n] = { ...cell, type: 'A' };
+kBonus += (VALUES.A - VALUES.E) * 2;
+}
+}
+}
+
+let cBonus = 0;
+if (isFusion) {
+const base = work[targetIdx].type;
+if (base === 'C') cBonus = 10;
+else if (base === 'S') cBonus = 30;
+
+if (base === 'C') work[targetIdx] = { ...work[targetIdx], type: 'S' };
+else if (base === 'S') work[targetIdx] = { ...work[targetIdx], type: 'Z' };
+}
+
+applyXYTransformations(work);
+
+let futureValue = 0;
+for (const i of comp) {
+const cell = work[i];
+if (!cell || cell.owner !== owner) continue;
+if (cell.type === 'Y') futureValue += 3;
+else if (cell.type === 'A') futureValue += 3;
+else if (cell.type === 'S') futureValue += 2;
+else if (cell.type === 'Z') futureValue += 6;
+}
+
+let ownUnits = 0;
+for (let i = 0; i < SIZE; i++) {
+if (work[i] && work[i].owner === owner) ownUnits++;
+}
+
+const free = work.filter(x => x === null).length;
+const urgency = free <= 6 ? 2 : 1;
+
+const score =
+points * 10 * urgency +
+rBonus * 9 +
+tBonus * 10 +
+kBonus * 8 +
+cBonus * 5 +
+futureValue * 1.6 +
+ownUnits * 0.4 +
+comp.length * 0.9;
+
+return score + Math.random() * 0.01;
+}
+
+function hardChooseMove(owner) {
+const hand = state.hands[owner];
+if (!hand || hand.length === 0) return null;
+
+const allMoves = [];
+for (let h = 0; h < hand.length; h++) {
+const cardType = hand[h];
+for (let i = 0; i < SIZE; i++) {
+if (cardType === 'C') {
+const sc = evaluateMove(state.board, owner, cardType, i);
+if (sc !== -Infinity) allMoves.push({ cardIndex: h, targetIdx: i, cardType, score: sc });
+} else {
+if (state.board[i] === null) {
+const sc = evaluateMove(state.board, owner, cardType, i);
+allMoves.push({ cardIndex: h, targetIdx: i, cardType, score: sc });
+}
+}
+}
+}
+
+if (allMoves.length === 0) return null;
+
+allMoves.sort((a, b) => b.score - a.score);
+const top4 = allMoves.slice(0, 4);
+
+const r = Math.random();
+let chosen;
+if (r < 0.55 || top4.length === 1) {
+chosen = top4[0];
+} else if (r < 0.80 || top4.length === 2) {
+chosen = top4[1] || top4[0];
+} else if (r < 0.92 || top4.length === 3) {
+chosen = top4[2] || top4[0];
+} else {
+chosen = top4[3] || top4[0];
+}
+
+return { cardIndex: chosen.cardIndex, targetIdx: chosen.targetIdx, cardType: chosen.cardType };
+}
+
+function extremeChooseMove(owner) {
+const hand = state.hands[owner];
+if (!hand || hand.length === 0) return null;
+
+let best = null;
+let bestScore = -Infinity;
+
+for (let h = 0; h < hand.length; h++) {
+const cardType = hand[h];
+for (let i = 0; i < SIZE; i++) {
+if (cardType === 'C') {
+const sc = evaluateMove(state.board, owner, cardType, i);
+if (sc > bestScore && sc !== -Infinity) { bestScore = sc; best = { cardIndex: h, targetIdx: i, cardType }; }
+} else {
+if (state.board[i] === null) {
+const sc = evaluateMove(state.board, owner, cardType, i);
+if (sc > bestScore) { bestScore = sc; best = { cardIndex: h, targetIdx: i, cardType }; }
+}
+}
+}
+}
+return best;
+}
+
+let computerTimer = null;
+function scheduleComputerTurn() {
+if (state.gameOver || state.mode === 'pvp' || state.mode === 'sandbox') return;
+state.thinking = true;
+state.selectedCard = null;
+state.selectedCell = null;
+render();
+
+computerTimer = setTimeout(() => {
+computerTimer = null;
+if (state.gameOver) return;
+executeComputerTurn();
+}, COMPUTER_DELAY);
+}
+
+function executeComputerTurn() {
+if (state.gameOver) return;
+state.thinking = false;
+
+const owner = state.turnOwner;
+let move = null;
+
+if (state.mode === 'botvbot') {
+move = extremeChooseMove(owner);
+} else if (state.mode === 'easy') {
+move = easyChooseMove();
+} else if (state.mode === 'normal') {
+move = normalChooseMove();
+} else if (state.mode === 'hard') {
+move = hardChooseMove(2);
+} else if (state.mode === 'extreme') {
+move = extremeChooseMove(2);
+}
+
+if (!move) {
+addLog(``${owner === 1 ? (state.mode === 'botvbot' ? 'PC1' : 'Tú') : (state.mode === 'botvbot' ? 'PC2' : 'PC')}: sin jugada válida, pasa turno.`);
+state.turnOwner = owner === 1 ? 2 : 1;
+state.hands[state.turnOwner] = newHand();
+state.selectedCard = null;
+state.selectedCell = null;
+state.turnCount++;
+checkGameOver();
+render();
+if (!state.gameOver) handleNextTurn();
+return;
+}
+
+const res = resolveMove(owner, move.cardType, move.targetIdx);
+render();
+if (res.floatInfo) spawnFloatPoints(res.floatInfo.targetIdx, res.floatInfo.points, res.floatInfo.owner);
+}
+
+function render() {
+if (!state.mode) return;
+
+if (state.mode === 'pvp') {
+labelP1El.textContent = 'Jugador 1';
+labelP2El.textContent = 'Jugador 2';
+handTitleEl.textContent = state.turnOwner === 1 ? 'Mano de Jugador 1' : 'Mano de Jugador 2';
+sandboxToggleBtn.style.display = 'none';
+clearBoardBtn.style.display = 'none';
+goalValEl.textContent = WIN_SCORE;
+} else if (state.mode === 'botvbot') {
+labelP1El.textContent = 'PC1';
+labelP2El.textContent = 'PC2';
+handTitleEl.textContent = state.turnOwner === 1 ? 'Mano de PC1' : 'Mano de PC2';
+sandboxToggleBtn.style.display = 'none';
+clearBoardBtn.style.display = 'none';
+goalValEl.textContent = WIN_SCORE;
+} else if (state.mode === 'sandbox') {
+labelP1El.textContent = 'Tú (Verde)';
+labelP2El.textContent = 'Rival (Rojo)';
+handTitleEl.textContent = 'Mano de Pruebas (Cartas Infinitas)';
+sandboxToggleBtn.style.display = 'inline-block';
+sandboxToggleBtn.textContent = state.sandboxOwner === 1 ? 'Cambiar a Rojo (Rival)' : 'Cambiar a Verde (Tú)';
+sandboxToggleBtn.className = back-btn ${state.sandboxOwner === 1 ? '' : 'btn-danger'}`;
+clearBoardBtn.style.display = 'block';
+goalValEl.textContent = "∞";
+} else {
+labelP1El.textContent = 'Tú';
+labelP2El.textContent = 'Computadora';
+handTitleEl.textContent = 'Tu mano';
+sandboxToggleBtn.style.display = 'none';
+clearBoardBtn.style.display = 'none';
+goalValEl.textContent = WIN_SCORE;
+}
+
+let locked = state.thinking || state.gameOver || state.urgent;
+if (state.mode !== 'pvp' && state.mode !== 'botvbot' && state.mode !== 'sandbox' && state.turnOwner !== 1) locked = true;
+if (state.mode === 'botvbot') locked = true;
+
+boardEl.style.setProperty('--cols', COLS);
+boardEl.classList.toggle('locked', locked);
+boardEl.innerHTML = '';
+
+for (let i = 0; i < SIZE; i++) {
+const cell = state.board[i];
+const div = document.createElement('div');
+div.className = 'cell';
+if (cell) {
+div.classList.add('occupied');
+div.classList.add(cell.owner === 1 ? 'p1' : 'p2');
+div.textContent = cell.type;
+}
+if (state.selectedCell === i) div.classList.add('selected');
+
+if (!locked && state.selectedCard !== null) {
+const handOwner = (state.mode === 'pvp' || state.mode === 'botvbot') ? state.turnOwner : (state.mode === 'sandbox' ? state.sandboxOwner : 1);
+const ct = state.hands[handOwner][state.selectedCard];
+
+if (ct === 'C') {
+if (state.board[i] === null) {
+div.classList.add('legal');
+} else if (state.board[i].owner === handOwner && (state.board[i].type === 'C' || state.board[i].type === 'S')) {
+div.classList.add('legal');
+}
+} else {
+if (state.board[i] === null) div.classList.add('legal');
+}
+}
+
+div.addEventListener('click', () => onCellClick(i));
+boardEl.appendChild(div);
+}
+
+scoreP1El.textContent = state.scores[1];
+scoreP2El.textContent = state.scores[2];
+turnCountEl.textContent = state.turnCount;
+freeCountEl.textContent = state.board.filter(x => x === null).length;
+
+if (state.gameOver) activeSideEl.textContent = '—';
+else if (state.mode === 'pvp') activeSideEl.textContent = state.turnOwner === 1 ? 'J1' : 'J2';
+else if (state.mode === 'botvbot') activeSideEl.textContent = state.turnOwner === 1 ? 'PC1' : 'PC2';
+else if (state.mode === 'sandbox') activeSideEl.textContent = state.sandboxOwner === 1 ? 'Verde' : 'Rojo';
+else activeSideEl.textContent = state.turnOwner === 1 ? 'Tú' : 'PC';
+
+const handOwner = (state.mode === 'pvp' || state.mode === 'botvbot') ? state.turnOwner : (state.mode === 'sandbox' ? state.sandboxOwner : 1);
+const hand = state.hands[handOwner] || [];
+handEl.innerHTML = '';
+for (let h = 0; h < hand.length; h++) {
+const ct = hand[h];
+const card = document.createElement('div');
+card.className = 'card';
+if (state.selectedCard === h) card.classList.add('selected');
+const isDisabled = locked || (state.mode !== 'pvp' && state.mode !== 'botvbot' && state.mode !== 'sandbox' && state.turnOwner !== 1);
+if (isDisabled) card.classList.add('disabled');
+
+card.innerHTML = <div class="letter"&gt;${ct}</div><div class="pts">{VALUES[ct] !== 1 ? 's' : ''}</div>`;
+card.addEventListener('click', () => {
+if (isDisabled) return;
+if (state.selectedCard === h) {
+state.selectedCard = null;
+state.selectedCell = null;
+} else {
+state.selectedCard = h;
+state.selectedCell = null;
+}
+render();
+});
+handEl.appendChild(card);
+}
+
+if (state.gameOver) {
+statusEl.className = 'status';
+statusEl.textContent = 'Partida finalizada.';
+} else if (state.urgent) {
+statusEl.className = 'status thinking';
+statusEl.textContent = '¡Cambio Urgente!';
+} else if (state.thinking) {
+statusEl.className = 'status thinking';
+const who = state.mode === 'botvbot'
+? (state.turnOwner === 1 ? 'PC1' : 'PC2')
+: 'La computadora';
+statusEl.innerHTML = ${who} está pensando<span class="dots"><span>.</span><span>.</span><span>.</span></span>; } else if (state.mode !== 'pvp' && state.mode !== 'botvbot' && state.mode !== 'sandbox' && state.turnOwner === 2) { statusEl.className = 'status thinking'; statusEl.innerHTML =Turno de la computadora<span class="dots"><span>.</span><span>.</span><span>.</span></span>; } else if (state.mode === 'botvbot') { statusEl.className = 'status thinking'; statusEl.textContent = 'Partida automática en curso...'; } else if (state.mode === 'sandbox') { statusEl.className = 'status'; if (state.selectedCard === null) { statusEl.textContent =Sandbox [${state.sandboxOwner === 1 ? 'Verde' : 'Rojo'}]: Selecciona una carta para probar.;
+} else {
+const ct = hand[state.selectedCard];
+statusEl.textContent = Carta ${ct} seleccionada. Elige dónde colocarla.; } } else { statusEl.className = 'status'; if (state.selectedCard === null) { statusEl.textContent = 'Selecciona una carta'; } else { const ct = hand[state.selectedCard]; statusEl.textContent = state.selectedCell === null ?Carta ${ct} seleccionada. Elige una casilla.
+: Carta ${ct} → casilla seleccionada.`;
+}
+}
+
+logEl.innerHTML = state.log.slice().reverse().map(m => <div&gt;${m}</div>`).join('');
+}
+
+function onCellClick(i) {
+if (state.thinking || state.gameOver || state.urgent) return;
+if (state.mode === 'botvbot') return;
+if (state.mode !== 'pvp' && state.mode !== 'sandbox' && state.turnOwner !== 1) return;
+if (state.selectedCard === null) return;
+
+const handOwner = (state.mode === 'pvp') ? state.turnOwner : (state.mode === 'sandbox' ? state.sandboxOwner : 1);
+const hand = state.hands[handOwner];
+const cardType = hand[state.selectedCard];
+
+if (cardType === 'C') {
+const target = state.board[i];
+if (target && (target.owner !== handOwner || (target.type !== 'C' && target.type !== 'S'))) {
+setStatus('La C solo puede jugarse en vacío o sobre una C/S propia.');
+return;
+}
+} else {
+if (state.board[i]) { setStatus('Esa casilla está ocupada.'); return; }
+}
+
+const ownerToPlay = (state.mode === 'sandbox') ? state.sandboxOwner : state.turnOwner;
+const res = resolveMove(ownerToPlay, cardType, i);
+if (!res.ok) { setStatus(res.msg); return; }
+render();
+if (res.floatInfo) spawnFloatPoints(res.floatInfo.targetIdx, res.floatInfo.points, res.floatInfo.owner);
+}
+
+let statusTimeout = null;
+function setStatus(msg) {
+statusEl.textContent = msg;
+if (statusTimeout) clearTimeout(statusTimeout);
+statusTimeout = setTimeout(() => { render(); }, 1800);
+}
+
+function startGame(mode) {
+if (computerTimer) { clearTimeout(computerTimer); computerTimer = null; }
+if (urgentTimer) { clearTimeout(urgentTimer); urgentTimer = null; }
+gameoverRoot.innerHTML = '';
+urgentRoot.innerHTML = '';
+
+COLS = parseInt(sizeSlider.value);
+ROWS = COLS;
+SIZE = COLS * COLS;
+WIN_SCORE = parseInt(goalSlider.value);
+gameTitle.textContent = CADENAS ${COLS}×${ROWS};
+
+state.mode = mode;
+state.board = new Array(SIZE).fill(null);
+state.scores = { 1: 0, 2: 0 };
+state.turnCount = 0;
+state.turnOwner = 1;
+
+if (mode === 'sandbox') {
+state.hands = { 1: newSandboxHand(), 2: newSandboxHand() };
+state.sandboxOwner = 1;
+} else {
+state.hands = { 1: newHand(), 2: newHand() };
+}
+
+state.selectedCard = null;
+state.selectedCell = null;
+state.thinking = false;
+state.gameOver = false;
+state.urgent = false;
+state.log = [];
+
+const modeNames = {
+easy: 'VS PC · Fácil',
+normal: 'VS PC · Normal',
+hard: 'VS PC · Difícil',
+extreme: 'VS PC · Extremo',
+pvp: 'VS Player',
+botvbot: 'Pruebas · Bot vs Bot',
+sandbox: 'Modo Creativo · Sandbox'
+};
+modeLabel.textContent = ${modeNames[mode]} · ${COLS}x${ROWS}; addLog(Modo: ${modeNames[mode]} en tablero ${COLS}x${ROWS}.);
+
+startScreen.style.display = 'none';
+appEl.classList.add('active');
+render();
+
+if (mode === 'botvbot') {
+scheduleComputerTurn();
+}
+}
+
+function backToMenu() {
+if (computerTimer) { clearTimeout(computerTimer); computerTimer = null; }
+if (urgentTimer) { clearTimeout(urgentTimer); urgentTimer = null; }
+gameoverRoot.innerHTML = '';
+urgentRoot.innerHTML = '';
+state.mode = null;
+state.gameOver = false;
+state.urgent = false;
+appEl.classList.remove('active');
+startScreen.style.display = 'flex';
+}
+
+function restartCurrentGame() {
+if (state.mode) startGame(state.mode);
+}
+
+sizeSlider.addEventListener('input', (e) => {
+sizeValue.textContent = ${e.target.value}x${e.target.value};
+});
+goalSlider.addEventListener('input', (e) => {
+goalValue.textContent = parseInt(e.target.value).toLocaleString('es-ES');
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+const mode = btn.getAttribute('data-mode');
+startGame(mode);
+});
+});
+
+hiddenBtnRight.addEventListener('click', () => {
+startGame('botvbot');
+});
+
+hiddenBtnLeft.addEventListener('click', () => {
+startGame('sandbox');
+});
+
+document.getElementById('backBtn').addEventListener('click', backToMenu);
+document.getElementById('restartBtn').addEventListener('click', restartCurrentGame);
+document.getElementById('deselectBtn').addEventListener('click', () => {
+state.selectedCard = null;
+state.selectedCell = null;
+render();
+});
+
+sandboxToggleBtn.addEventListener('click', () => {
+state.sandboxOwner = state.sandboxOwner === 1 ? 2 : 1;
+state.selectedCard = null;
+state.selectedCell = null;
+render();
+});
+
+clearBoardBtn.addEventListener('click', () => {
+state.board = new Array(SIZE).fill(null);
+state.scores = { 1: 0, 2: 0 };
+state.log = [];
+state.selectedCard = null;
+state.selectedCell = null;
+addLog("Tablero y puntos reiniciados.");
+render();
+});
+
+document.getElementById('openEncyclopedia').addEventListener('click', () => {
+encyclopediaModal.classList.add('active');
+});
+document.getElementById('closeEncyclopedia').addEventListener('click', () => {
+encyclopediaModal.classList.remove('active');
+});
+encyclopediaModal.addEventListener('click', (e) => {
+if (e.target === encyclopediaModal) {
+encyclopediaModal.classList.remove('active');
+}
+});
+
+startScreen.style.display = 'flex';
+})();
+</script>
+</body>
+</html>
